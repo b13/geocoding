@@ -10,6 +10,7 @@ namespace B13\Geocoding\Service;
  * of the License, or any later version.
  */
 
+use B13\Geocoding\Enum\DistanceUnit;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Expression\ExpressionBuilder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -23,12 +24,13 @@ class RadiusService
     protected float $earthRadius = 6378.1;
 
     /**
-     * calculates the distance in kilometers between two coordinates.
+     * calculates the distance between two coordinates.
      *
      * @param array $coordinates1 an associative array with "latitude" and "longitude"
      * @param array $coordinates2 an associative array with "latitude" and "longitude"
+     * @param DistanceUnit $unit the unit of the returned distance
      */
-    public function getDistance(array $coordinates1, array $coordinates2): float
+    public function getDistance(array $coordinates1, array $coordinates2, DistanceUnit $unit = DistanceUnit::Kilometers): float
     {
         // formula taken from here: http://snipplr.com/view.php?codeview&id=2531
         $pi80 = M_PI / 180;
@@ -41,7 +43,7 @@ class RadiusService
         $distanceLongitude = $lng2 - $lng1;
         $a = sin($distanceLatitude / 2) * sin($distanceLatitude / 2) + cos($lat1) * cos($lat2) * sin($distanceLongitude / 2) * sin($distanceLongitude / 2);
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
-        return $this->earthRadius * $c;
+        return $unit->fromKilometers($this->earthRadius) * $c;
     }
 
     /**
@@ -49,11 +51,12 @@ class RadiusService
      * see http://spinczyk.net/blog/2009/10/04/radius-search-with-google-maps-and-mysql/.
      *
      * @param array $coordinates an associative array with "latitude" and "longitude" keys
-     * @param int $maxDistance the radius in kilometers
+     * @param int $maxDistance the radius in the given unit
      * @param string $tableName the DB table that should be queried
      * @param string $latitudeField the DB field that holds the latitude coordinates
      * @param string $longitudeField the DB field that holds the longitude coordinates
      * @param string $additionalFields additional fields to be selected from the table (uid is always selected)
+     * @param DistanceUnit $unit the unit of the radius and of the returned "distance"
      */
     public function findAllDatabaseRecordsInRadius(
         array $coordinates,
@@ -61,7 +64,8 @@ class RadiusService
         string $tableName = 'pages',
         string $latitudeField = 'latitude',
         string $longitudeField = 'longitude',
-        string $additionalFields = ''
+        string $additionalFields = '',
+        DistanceUnit $unit = DistanceUnit::Kilometers
     ): array {
         $fields = GeneralUtility::trimExplode(',', 'uid,' . $additionalFields, true);
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($tableName);
@@ -76,7 +80,7 @@ class RadiusService
         // haversine formula: ACOS() returns NULL for some records at the exact search position
         $distanceSqlCalc = '2 * ASIN(SQRT(' . $sinLatitude . ' * ' . $sinLatitude
             . ' + COS(RADIANS(' . $latitude . ')) * COS(RADIANS(' . $quotedLatitude . ')) * ' . $sinLongitude . ' * ' . $sinLongitude
-            . ')) * ' . $this->earthRadius;
+            . ')) * ' . $unit->fromKilometers($this->earthRadius);
 
         return $queryBuilder
             ->select(...$fields)
