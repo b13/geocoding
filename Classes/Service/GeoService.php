@@ -190,7 +190,7 @@ class GeoService implements SingletonInterface
             );
         }
 
-        if (($result['status'] ?? '') === 'OVER_QUERY_LIMIT' || $remainingTries <= 0) {
+        if (($result['status'] ?? '') !== 'OVER_QUERY_LIMIT' || $remainingTries <= 0) {
             return $result;
         }
         return $this->getApiCallResult($url, $remainingTries - 1);
