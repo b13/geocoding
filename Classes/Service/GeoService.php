@@ -27,7 +27,7 @@ class GeoService implements SingletonInterface
 {
     /** base URL to fetch the Coordinates (Latitude, Longitude of a Address String.*/
     protected string $geocodingUrl = 'https://maps.googleapis.com/maps/api/geocode/json?language=de&sensor=false';
-    protected int $cacheTime = 7776000;    // 90 days
+    protected int $cacheTime = 2592000;    // 30 days, the maximum allowed by Google
     protected int $maxRetries = 0;
 
     public function __construct(
