@@ -179,7 +179,7 @@ class GeoService implements SingletonInterface
         $response = $this->requestFactory->request($url);
 
         $result = json_decode($response->getBody()->getContents(), true) ?? [];
-        if (!in_array(($result['status'] ?? ''), ['OK', 'OVER_QUERY_LIMIT'], true)) {
+        if (!in_array(($result['status'] ?? ''), ['OK', 'ZERO_RESULTS', 'OVER_QUERY_LIMIT'], true)) {
             throw new \RuntimeException(
                 sprintf(
                     'Request to Google Maps API returned status "%s". Got following error message: "%s"',
