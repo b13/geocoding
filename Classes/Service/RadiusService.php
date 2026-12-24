@@ -66,7 +66,17 @@ class RadiusService
         $fields = GeneralUtility::trimExplode(',', 'uid,' . $additionalFields, true);
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($tableName);
 
-        $distanceSqlCalc = 'ACOS(SIN(RADIANS(' . $queryBuilder->quoteIdentifier($latitudeField) . ')) * SIN(RADIANS(' . (float)$coordinates['latitude'] . ')) + COS(RADIANS(' . $queryBuilder->quoteIdentifier($latitudeField) . ')) * COS(RADIANS(' . (float)($coordinates['latitude'] ?? 0) . ')) * COS(RADIANS(' . $queryBuilder->quoteIdentifier($longitudeField) . ') - RADIANS(' . (float)($coordinates['longitude'] ?? 0) . '))) * ' . $this->earthRadius;
+        $latitude = (float)$coordinates['latitude'];
+        $longitude = (float)$coordinates['longitude'];
+        $quotedLatitude = $queryBuilder->quoteIdentifier($latitudeField);
+        $quotedLongitude = $queryBuilder->quoteIdentifier($longitudeField);
+        $sinLatitude = 'SIN(RADIANS(' . $quotedLatitude . ' - (' . $latitude . ')) / 2)';
+        $sinLongitude = 'SIN(RADIANS(' . $quotedLongitude . ' - (' . $longitude . ')) / 2)';
+
+        // haversine formula: ACOS() returns NULL for some records at the exact search position
+        $distanceSqlCalc = '2 * ASIN(SQRT(' . $sinLatitude . ' * ' . $sinLatitude
+            . ' + COS(RADIANS(' . $latitude . ')) * COS(RADIANS(' . $quotedLatitude . ')) * ' . $sinLongitude . ' * ' . $sinLongitude
+            . ')) * ' . $this->earthRadius;
 
         return $queryBuilder
             ->select(...$fields)
