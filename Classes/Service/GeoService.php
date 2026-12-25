@@ -27,7 +27,7 @@ class GeoService implements SingletonInterface
 {
     /** base URL to fetch the Coordinates (Latitude, Longitude of a Address String.*/
     protected string $geocodingUrl = 'https://maps.googleapis.com/maps/api/geocode/json?language=de&sensor=false';
-    protected int $cacheTime = 7776000;    // 90 days
+    protected int $cacheTime = 2592000;    // 30 days, the maximum allowed by Google
     protected int $maxRetries = 0;
 
     public function __construct(
@@ -179,7 +179,7 @@ class GeoService implements SingletonInterface
         $response = $this->requestFactory->request($url);
 
         $result = json_decode($response->getBody()->getContents(), true) ?? [];
-        if (!in_array(($result['status'] ?? ''), ['OK', 'OVER_QUERY_LIMIT'], true)) {
+        if (!in_array(($result['status'] ?? ''), ['OK', 'ZERO_RESULTS', 'OVER_QUERY_LIMIT'], true)) {
             throw new \RuntimeException(
                 sprintf(
                     'Request to Google Maps API returned status "%s". Got following error message: "%s"',
@@ -190,7 +190,7 @@ class GeoService implements SingletonInterface
             );
         }
 
-        if (($result['status'] ?? '') === 'OVER_QUERY_LIMIT' || $remainingTries <= 0) {
+        if (($result['status'] ?? '') !== 'OVER_QUERY_LIMIT' || $remainingTries <= 0) {
             return $result;
         }
         return $this->getApiCallResult($url, $remainingTries - 1);
