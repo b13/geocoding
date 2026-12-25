@@ -85,6 +85,14 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['scheduler']['tasks'][\MyVendor\MyExte
 ### RadiusService
 The other main service class is used for the calculating distances between two coordinates (`RadiusService->getDistance()`, and querying records from a DB table with latitude and longitude (works perfectly in conjunction with `calculateCoordinatesForAllRecordsInTable()`) given a certain radius and base coordinates.
 
+Distances are in kilometers by default. To use miles, pass the unit:
+
+```php
+use B13\Geocoding\Enum\DistanceUnit;
+
+$this->radiusService->findAllDatabaseRecordsInRadius($coordinates, 50, 'tt_address', unit: DistanceUnit::Miles);
+```
+
 
 ## Thanks / Contributions
 
