@@ -2,9 +2,9 @@
     "name": "b13/geocoding",
     "type": "typo3-cms-extension",
     "description": "Services for using geocoding from Google inside TYPO3 database records",
-    "homepage": "https://b13.com/typo3-extensions?utm_source=packagist&utm_medium=referral&utm_campaign=geocoding",
+    "homepage": "https://b13.com/typo3-extensions/geocoding?utm_source=packagist&utm_medium=referral&utm_campaign=geocoding",
     "support": {
-        "docs": "https://github.com/b13/geocoding#readme",
+        "docs": "https://b13.com/typo3-extensions/geocoding?utm_source=packagist&utm_medium=referral&utm_campaign=geocoding",
         "source": "https://github.com/b13/geocoding",
         "issues": "https://github.com/b13/geocoding/issues"
     },
